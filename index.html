@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Birthday Wish</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lateef&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body { font-family: 'Lateef', cursive; background: linear-gradient(135deg, #fce4ec, #e1bee7); margin: 0; overflow: hidden; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        
+        /* Splash Screen */
+        #splash-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 10; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; }
+        .splash-pic { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 5px solid #f8bbd0; margin-bottom: 20px; }
+        
+        /* Main Card */
+        #birthday-card { display: none; background: white; padding: 40px; border-radius: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); text-align: center; max-width: 450px; width: 90%; border: 3px solid #f8bbd0; z-index: 1; }
+        .profile-pic { width: 120px; height: 120px; border-radius: 50%; border: 4px solid #f8bbd0; margin-bottom: 15px; object-fit: cover; }
+        
+        /* Background Animated Text */
+        .bg-text { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+        .moving-text { position: absolute; font-size: 24px; color: rgba(255, 255, 255, 0.5); animation: float 10s linear infinite; white-space: nowrap; }
+        @keyframes float { from { transform: translateY(100vh); } to { transform: translateY(-10vh); } }
+
+        /* Animation Overlay for Birthday Message */
+        #wish-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: none; justify-content: center; align-items: center; background: rgba(255, 255, 255, 0.7); z-index: 100; pointer-events: none; }
+        .wish-msg { font-size: 60px; color: #ad1457; font-weight: bold; animation: popUp 1s ease-out; }
+        @keyframes popUp { 0% { transform: scale(0); opacity: 0; } 50% { transform: scale(1.2); } 100% { transform: scale(1); opacity: 1; } }
+
+        .cake-wrapper { display: flex; flex-direction: column; align-items: center; margin: 20px 0; }
+        .candles-row { display: flex; gap: 25px; margin-bottom: 5px; height: 50px; align-items: flex-end; }
+        .candle { width: 12px; height: 35px; background: #fff; border: 1px solid #ccc; border-radius: 2px; position: relative; }
+        .flame { width: 12px; height: 16px; background: #ff9800; border-radius: 50% 50% 20% 20%; position: absolute; top: -18px; animation: flicker 0.2s infinite; }
+        .smoke { display: none; position: absolute; top: -30px; left: -10px; font-size: 24px; opacity: 0; animation: rise 1s forwards; }
+        @keyframes flicker { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        @keyframes rise { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-20px); } }
+        
+        .layer { background: #ec407a; border-radius: 8px; margin-bottom: 5px; }
+        .layer-1 { width: 100px; height: 25px; }
+        .layer-2 { width: 140px; height: 25px; }
+
+        .btn-group { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
+        .btn { background: #ad1457; color: white; padding: 10px 25px; border: none; border-radius: 20px; cursor: pointer; font-size: 18px; }
+        .footer { margin-top: 30px; font-size: 14px; color: #888; }
+        .footer a { color: #ad1457; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <img src="1.png" class="splash-pic" alt="Surprise">
+        <h2>Birthday Gift</h2>
+        <p>یہ ڈیجیٹل وش نعیم اللہ کی جانب سے<br>اپنی پیاری مہہ بوبا کے لیے</p>
+        <button class="btn" onclick="showCard()">Wish دیکھیں</button>
+    </div>
+
+    <div class="bg-text" id="bgContainer"></div>
+    <div id="wish-overlay"><div class="wish-msg">Happy Birthday! 🎂</div></div>
+
+    <div class="card" id="birthday-card">
+        <img src="img.jpeg" alt="Profile" class="profile-pic">
+        <h1>میری پیاری سی جان کو سالگرہ مبارک!</h1>
+        
+        <div class="cake-wrapper">
+            <div class="candles-row">
+                <div class="candle"><div class="flame"></div><div class="smoke">💨</div></div>
+                <div class="candle"><div class="flame"></div><div class="smoke">💨</div></div>
+                <div class="candle"><div class="flame"></div><div class="smoke">💨</div></div>
+            </div>
+            <div class="layer layer-1"></div>
+            <div class="layer layer-2"></div>
+        </div>
+        
+        <div class="btn-group">
+            <button class="btn" onclick="cutCake()">کیک کاٹیں</button>
+            <button class="btn" onclick="blowCandle()">موم بتی بجھائیں</button>
+        </div>
+
+        <div class="footer">
+            Powered by <a href="https://switsinstitute.pages.dev/" target="_blank">SWITS Institute</a>
+        </div>
+    </div>
+
+<script>
+    function showCard() {
+        document.getElementById('splash-screen').style.display = 'none';
+        document.getElementById('birthday-card').style.display = 'block';
+        initBackground();
+    }
+
+    function initBackground() {
+        const container = document.getElementById('bgContainer');
+        const texts = ["Happy Birthday 🎂", "سادہ جیو 🎉", "خوش رہو 🎈", "🎊", "🎂"];
+        for(let i=0; i<15; i++) {
+            const div = document.createElement('div');
+            div.className = 'moving-text';
+            div.innerText = texts[Math.floor(Math.random() * texts.length)];
+            div.style.left = Math.random() * 100 + "%";
+            div.style.animationDelay = Math.random() * 10 + "s";
+            container.appendChild(div);
+        }
+    }
+
+    function blowCandle() {
+        document.querySelectorAll('.flame').forEach(f => f.style.display = 'none');
+        document.querySelectorAll('.smoke').forEach(s => { s.style.display = 'block'; s.style.opacity = '1'; });
+    }
+
+    function cutCake() {
+        const overlay = document.getElementById('wish-overlay');
+        overlay.style.display = 'flex';
+        setTimeout(() => { overlay.style.display = 'none'; }, 2000);
+        confetti({ particleCount: 300, spread: 150, origin: { y: 0.7 } });
+    }
+</script>
+
+</body>
+</html>
